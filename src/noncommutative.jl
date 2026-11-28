@@ -1,13 +1,7 @@
-struct _NoncommutativePowers{M}
-    monomial::M
-end
-
-Base.IteratorSize(::Type{<:_NoncommutativePowers}) = Base.SizeUnknown()
-
 # Ignore padding and combine powers that become adjacent after removing zeros.
 # Inlining keeps the returned variable/exponent tuples on the stack.
-@inline function Base.iterate(powers::_NoncommutativePowers, i::Int = 1)
-    vars, exps = MP.variables(powers.monomial), MP.exponents(powers.monomial)
+@inline function _next_nonzero_power(m, i::Int = 1)
+    vars, exps = MP.variables(m), MP.exponents(m)
     n = length(exps)
     while i <= n && iszero(exps[i])
         i += 1
@@ -29,8 +23,7 @@ Base.IteratorSize(::Type{<:_NoncommutativePowers}) = Base.SizeUnknown()
 end
 
 function _compare_noncommutative_powers(a, b)
-    ap, bp = _NoncommutativePowers(a), _NoncommutativePowers(b)
-    an, bn = iterate(ap), iterate(bp)
+    an, bn = _next_nonzero_power(a), _next_nonzero_power(b)
     acycle = bcycle = 0
     while an !== nothing && bn !== nothing
         (av, ae), ai = an
@@ -43,7 +36,7 @@ function _compare_noncommutative_powers(a, b)
         iszero(c) || return c
         c = cmp(ae, be)
         iszero(c) || return c
-        an, bn = iterate(ap, ai), iterate(bp, bi)
+        an, bn = _next_nonzero_power(a, ai), _next_nonzero_power(b, bi)
         if an !== nothing && first(first(an)) > av
             acycle += 1
         end
@@ -76,18 +69,17 @@ function Base.cmp(a::_NCMonomial, b::_NCMonomial)
 end
 
 function Base.hash(m::_NCMonomial, u::UInt)
-    powers = _NoncommutativePowers(m)
-    next = iterate(powers)
+    next = _next_nonzero_power(m)
     next === nothing && return hash(1, u)
     (var, exp), state = next
-    next = iterate(powers, state)
+    next = _next_nonzero_power(m, state)
     # The hash of a degree-one monomial must match the variable's hash.
     next === nothing && isone(exp) && return hash(var, u)
     u = hash((var, exp), u)
     while next !== nothing
         power, state = next
         u = hash(power, u)
-        next = iterate(powers, state)
+        next = _next_nonzero_power(m, state)
     end
     return u
 end
