@@ -3,6 +3,8 @@ module DynamicPolynomials
 using Reexport
 @reexport using MultivariatePolynomials
 import MultivariatePolynomials as MP
+# Julia 1.13 also exports Base.isnegative.
+const isnegative = MP.isnegative
 
 import MutableArithmetics as MA
 import StarAlgebras as SA
