@@ -1,0 +1,24 @@
+name: Aqua
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened]
+jobs:
+  aqua:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1'
+      - uses: julia-actions/cache@v2
+      - name: Run Aqua
+        shell: julia --color=yes {0}
+        run: |
+          using Pkg
+          Pkg.activate(; temp = true)
+          Pkg.develop(path = pwd())
+          Pkg.add("Aqua")
+          using Aqua, DynamicPolynomials
+          Aqua.test_all(DynamicPolynomials)
