@@ -104,6 +104,7 @@ include("var.jl")
 include("mono.jl")
 include("poly.jl")
 include("type_aliases.jl")
+include("invalidations.jl")
 include("comp.jl")
 include("mutable_arithmetics.jl")
 
