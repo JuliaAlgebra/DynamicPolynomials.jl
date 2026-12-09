@@ -283,9 +283,12 @@ end
     @test (@inferred a == b)
     @test iszero(@inferred cmp(a, b))
     @test (@inferred hash(a)) == hash(b)
-    @test collect(DynamicPolynomials._NoncommutativePowers(b)) ==
-          [(x[1], 1000000), (x[2], 1)]
-    @test isempty(collect(DynamicPolynomials._NoncommutativePowers(one(x[1]))))
+    power, state = DynamicPolynomials._next_nonzero_power(b)
+    @test power == (x[1], 1000000)
+    power, state = DynamicPolynomials._next_nonzero_power(b, state)
+    @test power == (x[2], 1)
+    @test isnothing(DynamicPolynomials._next_nonzero_power(b, state))
+    @test isnothing(DynamicPolynomials._next_nonzero_power(one(x[1])))
     for m in (monomial([x[2]], [1]), monomial(x[1]))
         @test hash(m) == hash(variable(m))
     end

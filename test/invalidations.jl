@@ -7,6 +7,8 @@ using Test
     script = """
     using LinearAlgebra, MultivariatePolynomials, MutableArithmetics
     using Reexport, StarAlgebras
+    # MOI compiles generic iteration code that DP used to invalidate.
+    using MathOptInterface
     using SnoopCompileCore
     invs = @snoop_invalidations using DynamicPolynomials
     using SnoopCompile
