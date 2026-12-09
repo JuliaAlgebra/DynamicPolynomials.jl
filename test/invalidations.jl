@@ -16,7 +16,9 @@ using Test
     println(sum(SnoopCompile.countchildren, trees; init = 0))
     """
     project = dirname(Base.active_project())
-    cmd = `$(Base.julia_cmd()) --startup-file=no --project=$project -e $script`
+    # Measure a normal import even when the test suite collects coverage.
+    cmd = `$(Base.julia_cmd()) --code-coverage=none --startup-file=no
+           --project=$project -e $script`
     @test parse(Int, readchomp(cmd)) == 0
 end
 
